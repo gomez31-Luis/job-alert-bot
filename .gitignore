@@ -1,0 +1,49 @@
+# .gitignore para Job Alert Bot (Spring Boot + Maven)
+# =====================================================
+# IMPORTANTE: Este fichero evita subir a GitHub:
+# - Credenciales y API keys
+# - Binarios compilados (se regeneran con 'mvn package')
+# - Ficheros del IDE (son configuración personal, no del proyecto)
+
+# ---- Maven ----
+target/
+*.jar
+*.war
+*.ear
+
+# ---- IntelliJ IDEA ----
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ---- Eclipse / STS ----
+.classpath
+.project
+.settings/
+bin/
+
+# ---- VS Code ----
+.vscode/
+
+# ---- Spring Boot / Configuración sensible ----
+# NUNCA subir application-prod.yml si contiene credenciales reales
+# application-prod.yml   <- Descomenta esta línea si lo usas con secretos reales
+
+# Variables de entorno locales
+.env
+.env.local
+.env.*.local
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Sistema operativo ----
+.DS_Store       # macOS
+Thumbs.db       # Windows
+desktop.ini     # Windows
+
+# ---- Docker ----
+# (Si añades un .env para docker-compose en Fase 8, añádelo aquí)
+docker-compose.override.yml

@@ -1,0 +1,60 @@
+# ============================================================
+# PERFIL DE TEST
+# ============================================================
+# Se activa automáticamente en los tests con @ActiveProfiles("test")
+# o cuando @DataJpaTest usa la BD embebida.
+#
+# Usamos H2 en modo PostgreSQL para que los tests sean rápidos
+# y no dependan de que haya un PostgreSQL corriendo en local.
+# ============================================================
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:jobalertdb_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;NON_KEYWORDS=VALUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop   # Tablas frescas en cada ejecución de tests
+    show-sql: false           # Silenciamos SQL en tests para no saturar la consola
+
+  h2:
+    console:
+      enabled: false
+
+# Silenciamos logs en los tests
+logging:
+  level:
+    com.portfolio.jobalert: WARN
+    org.hibernate: WARN
+    org.springframework: WARN
+
+# Configuración del bot para tests (desactiva scheduler para evitar disparos en tests)
+job-alert:
+  keywords:
+    - "junior"
+    - "trainee"
+    - "entry level"
+    - "jr"
+  technology: "java"
+  locations:
+    - "mexico"
+    - "méxico"
+    - "latam"
+    - "latin america"
+    - "latinoamerica"
+    - "latinoamérica"
+    - "worldwide"
+    - "anywhere"
+    - "remote"
+  discord:
+    webhook-url: "https://discord.com/api/webhooks/test/token"
+  apis:
+    remotive:
+      base-url: "https://remotive.com/api/remote-jobs"
+      limit: 10
+  scheduler:
+    enabled: false

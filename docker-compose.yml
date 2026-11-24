@@ -1,0 +1,55 @@
+services:
+  # ============================================================
+  # Base de Datos: PostgreSQL 16
+  # ============================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: jobalert-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-jobalertdb}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-jobalertdb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jobalert-network
+
+  # ============================================================
+  # Aplicación Spring Boot: Job Alert Bot
+  # ============================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jobalert-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-jobalertdb}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL}
+      JOB_ALERT_TECHNOLOGY: ${TECHNOLOGY:-java}
+      JOB_ALERT_CRON: ${JOB_ALERT_CRON:-0 0 9,15 * * MON-FRI}
+    networks:
+      - jobalert-network
+
+networks:
+  jobalert-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local

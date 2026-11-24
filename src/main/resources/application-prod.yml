@@ -1,0 +1,36 @@
+# ============================================================
+# PERFIL DE PRODUCCIÓN
+# ============================================================
+# Se activa con: --spring.profiles.active=prod
+# O con la variable de entorno: SPRING_PROFILES_ACTIVE=prod
+#
+# En producción usamos PostgreSQL y configuración más segura.
+# TODAS las credenciales vienen de variables de entorno, nunca hardcodeadas.
+# ============================================================
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:jobalertdb}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5         # Pool de conexiones pequeño (app de un solo uso)
+      connection-timeout: 30000    # 30 segundos de timeout
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      # 'validate': JPA solo verifica que las tablas existen (no las modifica).
+      # Las migraciones en prod se hacen con Flyway o Liquibase (proyectos avanzados).
+      ddl-auto: update
+    show-sql: false   # En producción no mostramos SQL en logs por rendimiento y seguridad
+
+  h2:
+    console:
+      enabled: false  # La consola H2 NUNCA debe estar activa en producción
+
+logging:
+  level:
+    com.portfolio.jobalert: INFO
+    org.springframework: WARN

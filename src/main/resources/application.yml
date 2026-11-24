@@ -1,0 +1,80 @@
+# ============================================================
+# PERFIL DE DESARROLLO (por defecto)
+# ============================================================
+# Este fichero se usa cuando arrancas la app en local con PostgreSQL.
+# NUNCA subas credenciales reales aquí a GitHub.
+# Las claves sensibles se inyectan como variables de entorno.
+#
+# REQUISITO: PostgreSQL corriendo en local.
+# Crea la BD antes de arrancar:
+#   CREATE DATABASE jobalertdb;
+# ============================================================
+
+spring:
+  application:
+    name: job-alert-bot
+
+  # --- Base de datos: PostgreSQL local para desarrollo ---
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:jobalertdb}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:1234}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 30000
+
+  # --- JPA / Hibernate ---
+  jpa:
+    hibernate:
+      # 'update': Crea las tablas si no existen y añade columnas nuevas.
+      # Es seguro para desarrollo. En producción usaremos 'validate' + Flyway.
+      ddl-auto: update
+    show-sql: true # Muestra las queries SQL en la consola. Útil para aprender.
+    properties:
+      hibernate:
+        format_sql: true # Formatea el SQL para que sea legible en los logs.
+
+# --- Configuración personalizada del bot ---
+job-alert:
+  keywords:
+    - "junior"
+    - "trainee"
+    - "entry level"
+    - "jr"
+  technology: "java"
+  locations:
+    - "mexico"
+    - "méxico"
+    - "latam"
+    - "latin america"
+    - "latinoamerica"
+    - "latinoamérica"
+    - "south america"
+    - "central america"
+    - "worldwide"
+    - "anywhere"
+    - "remote"
+  discord:
+    webhook-url: ${DISCORD_WEBHOOK_URL:https://discord.com/api/webhooks/1574650036346949632/ZSojcBNYWlP3yYKDfOLP5EljWFabaE8Ka3qLAkqZprephoRCykSj8DuycsYj8mseH2E5}
+  apis:
+    adzuna:
+      app-id: ${ADZUNA_APP_ID:PENDING_CONFIGURATION}
+      app-key: ${ADZUNA_APP_KEY:PENDING_CONFIGURATION}
+      country: "es"
+    remotive:
+      base-url: "https://remotive.com/api/remote-jobs"
+      limit: 50
+  scheduler:
+    enabled: true
+    # Expresión cron: De Lunes a Viernes a las 09:00 y a las 15:00
+    # Para pruebas cada 5 minutos puedes usar: "0 */5 * * * *"
+    cron: ${JOB_ALERT_CRON:0 0 9,15 * * MON-FRI}
+
+# --- Logging ---
+logging:
+  level:
+    com.portfolio.jobalert: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
